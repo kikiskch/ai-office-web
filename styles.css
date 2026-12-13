@@ -114,7 +114,7 @@ body {
   letter-spacing: -0.01em;
 }
 
-.me {
+.topbar .me {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -207,7 +207,8 @@ main {
 }
 
 .target-select {
-  flex: 1;
+  flex: 1 1 auto;
+  width: 0;
   min-width: 0;
   background: var(--panel-2);
   color: var(--text);
@@ -219,6 +220,7 @@ main {
 }
 
 .status {
+  flex: 0 0 auto;
   color: var(--muted);
   font-size: 11.5px;
   white-space: nowrap;
