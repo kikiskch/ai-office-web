@@ -1,0 +1,4 @@
+# 로컬·비밀 파일
+.env
+*.log
+.DS_Store
