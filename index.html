@@ -39,12 +39,13 @@
       <main>
         <!-- 1. 비서실 지시 -->
         <section id="tab-orders" class="tab-panel">
-          <div class="panel-head">
-            <label class="target-label" for="target-select">대상</label>
-            <select id="target-select" class="target-select">
-              <option value="pickle">피클AI · 실행</option>
-              <option value="muse">메타 뮤즈 · 기획</option>
-            </select>
+          <div class="panel-head orders-head">
+            <span class="target-label">대상</span>
+            <div id="target-chips" class="chips" role="group" aria-label="대상 선택 (여러 명 가능)">
+              <button class="chip active" type="button" data-agent="pickle" aria-pressed="true">🥒 피클AI</button>
+              <button class="chip active" type="button" data-agent="muse" aria-pressed="true">🎼 메타 뮤즈</button>
+              <button class="chip" type="button" data-agent="prom" aria-pressed="false">📸 프롬</button>
+            </div>
             <span id="orders-status" class="status">동기화 전</span>
           </div>
           <ul id="order-list" class="order-list"></ul>
@@ -61,11 +62,12 @@
                 <button class="pill" type="button" data-turns="8">8턴</button>
               </div>
             </div>
+            <p id="composer-hint" class="hint" hidden></p>
             <textarea
               id="message-input"
               class="message-input"
               rows="2"
-              placeholder="피클에게 확인할 일을 적어 주세요"
+              placeholder="피클AI에게 확인할 일을 적어 주세요"
             ></textarea>
             <button id="send-btn" class="send-btn" type="button">보내기</button>
           </div>

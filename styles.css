@@ -13,6 +13,8 @@
   --lavender-ink: #221443;
   --pickle: #2fbf87;
   --muse: #9a86ff;
+  --prom: #ffb69a;
+  --prom-ink: #4a2114;
   --me: #fee500;
   --radius: 16px;
 }
@@ -204,6 +206,65 @@ main {
 .target-label {
   color: var(--muted);
   font-size: 12.5px;
+  flex: 0 0 auto;
+}
+
+/* 대상 다중 선택 칩 */
+.orders-head {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 170px;
+  min-width: 0;
+}
+
+.chip {
+  flex: 0 0 auto;
+  background: var(--panel-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip[data-agent="pickle"].active {
+  background: rgba(47, 191, 135, 0.18);
+  color: #7de7bb;
+  border-color: rgba(47, 191, 135, 0.45);
+}
+
+.chip[data-agent="muse"].active {
+  background: rgba(154, 134, 255, 0.18);
+  color: #c3b6ff;
+  border-color: rgba(154, 134, 255, 0.45);
+}
+
+.chip[data-agent="prom"].active {
+  background: rgba(255, 182, 154, 0.18);
+  color: #ffc9b3;
+  border-color: rgba(255, 182, 154, 0.45);
+}
+
+.hint {
+  margin: 0;
+  padding: 2px 4px 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
 }
 
 .target-select {
@@ -269,6 +330,11 @@ main {
 .order-target.muse {
   background: rgba(154, 134, 255, 0.18);
   color: #c3b6ff;
+}
+
+.order-target.prom {
+  background: rgba(255, 182, 154, 0.16);
+  color: #ffc9b3;
 }
 
 .order-time {
@@ -451,6 +517,11 @@ main {
   color: var(--lavender-ink);
 }
 
+.avatar.prom {
+  background: var(--prom);
+  color: var(--prom-ink);
+}
+
 .bubble-wrap {
   max-width: calc(100% - 96px);
   display: flex;
@@ -492,6 +563,12 @@ main {
 .bubble.muse {
   background: var(--lavender);
   color: var(--lavender-ink);
+  border-bottom-left-radius: 6px;
+}
+
+.bubble.prom {
+  background: var(--prom);
+  color: var(--prom-ink);
   border-bottom-left-radius: 6px;
 }
 
@@ -590,6 +667,11 @@ main {
   .mode {
     padding: 6px 9px;
     font-size: 12px;
+  }
+
+  .chip {
+    padding: 5px 8px;
+    font-size: 11.5px;
   }
 }
 
