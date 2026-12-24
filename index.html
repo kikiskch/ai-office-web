@@ -3,78 +3,39 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#111214" />
-    <title>AI 비서실</title>
+    <meta name="theme-color" content="#ffffff" />
+    <title>AI 단톡방</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <!-- 로그인 게이트 -->
     <section id="login-screen" class="screen">
       <div class="login-card">
-        <div class="brand">🤖 AI 비서실</div>
-        <p class="login-sub">피클AI · 메타 뮤즈 · 프롬에게 지시하고, 함께 회의하게 하는 대시보드</p>
+        <div class="brand">AI 단톡방</div>
+        <p class="login-sub">뮤즈 · 프롬 · 피클과 한 방에서 이야기해요.<br />@로 부른 사람만 답합니다.</p>
         <div id="google-button" class="google-button"></div>
         <p id="login-error" class="error" hidden></p>
         <p class="login-note">
-          허용된 구글 계정만 들어올 수 있어요. 회의는 정한 턴 수만큼만 이어지고 마지막 답변에서 끝납니다.
+          허용된 구글 계정만 들어올 수 있어요. @ 호출이 없으면 아무도 깨우지 않아 크레딧을 아낍니다.
         </p>
       </div>
     </section>
 
-    <!-- 앱 -->
+    <!-- 앱: 단톡방 하나 -->
     <section id="app-screen" class="screen" hidden>
       <header class="topbar">
-        <div class="brand-sm">🤖 AI 비서실</div>
+        <div class="room-title">
+          <div class="brand-sm">AI 단톡방</div>
+          <div class="members">대표님 · 뮤즈 · 프롬 · 피클 · 제미나이(앱에서 직접)</div>
+        </div>
         <div class="me">
           <span id="me-name" class="me-name"></span>
           <button id="logout-btn" type="button" class="ghost">나가기</button>
         </div>
       </header>
 
-      <nav class="tabs" role="tablist">
-        <button class="tab active" type="button" data-tab="orders" role="tab">비서실 지시</button>
-        <button class="tab" type="button" data-tab="room" role="tab">에이전트 채팅방</button>
-      </nav>
-
       <main>
-        <!-- 1. 비서실 지시 -->
-        <section id="tab-orders" class="tab-panel">
-          <div class="panel-head orders-head">
-            <span class="target-label">대상</span>
-            <div id="target-chips" class="chips" role="group" aria-label="대상 선택 (여러 명 가능)">
-              <button class="chip active" type="button" data-agent="pickle" aria-pressed="true">🥒 피클AI</button>
-              <button class="chip active" type="button" data-agent="muse" aria-pressed="true">🎼 메타 뮤즈</button>
-              <button class="chip" type="button" data-agent="prom" aria-pressed="false">📸 프롬</button>
-            </div>
-            <span id="orders-status" class="status">동기화 전</span>
-          </div>
-          <ul id="order-list" class="order-list"></ul>
-
-          <div class="composer">
-            <div class="mode-row">
-              <div class="mode-toggle" role="group" aria-label="질문 방식">
-                <button id="mode-single" class="mode active" type="button">💬 1회 질문</button>
-                <button id="mode-meeting" class="mode" type="button">🤝 자동 회의</button>
-              </div>
-              <div id="turn-pills" class="pills" hidden>
-                <button class="pill" type="button" data-turns="4">4턴</button>
-                <button class="pill" type="button" data-turns="6">6턴</button>
-                <button class="pill" type="button" data-turns="8">8턴</button>
-              </div>
-            </div>
-            <p id="composer-hint" class="hint" hidden></p>
-            <textarea
-              id="message-input"
-              class="message-input"
-              rows="2"
-              placeholder="피클AI에게 확인할 일을 적어 주세요"
-            ></textarea>
-            <button id="send-btn" class="send-btn" type="button">보내기</button>
-          </div>
-        </section>
-
-        <!-- 2. 에이전트 채팅방 -->
-        <section id="tab-room" class="tab-panel" hidden>
+        <section id="room" class="room-panel">
           <div class="panel-head room-head">
             <span id="room-status" class="status">동기화 대기</span>
             <div class="room-actions">
@@ -82,7 +43,32 @@
               <button id="untidy-btn" class="ghost" type="button" disabled>되돌리기</button>
             </div>
           </div>
-          <div id="chat" class="chat"></div>
+
+          <div id="chat" class="chat" aria-live="polite"></div>
+
+          <div class="composer">
+            <div class="mention-chips" role="group" aria-label="호출할 사람">
+              <button class="chip" type="button" data-mention="@뮤즈 ">@뮤즈</button>
+              <button class="chip" type="button" data-mention="@프롬 ">@프롬</button>
+              <button class="chip" type="button" data-mention="@피클 ">@피클</button>
+              <button class="chip gemini" type="button" data-mention="@제미나이 ">@제미나이</button>
+              <button class="chip" type="button" data-mention="@모두 ">@모두</button>
+            </div>
+            <p id="composer-hint" class="hint">
+              @로 부른 사람만 답해요. @모두는 뮤즈·프롬·피클 전원이 한 번씩 답합니다.
+              @제미나이는 서버로 보내지 않고, 유료 제미나이 앱에 붙여넣을 이미지 프롬프트를 만들어 드려요.
+            </p>
+            <div class="input-wrap">
+              <div id="mention-menu" class="mention-menu" hidden></div>
+              <textarea
+                id="message-input"
+                class="message-input"
+                rows="2"
+                placeholder="@뮤즈 처럼 불러서 말해 주세요"
+              ></textarea>
+            </div>
+            <button id="send-btn" class="send-btn" type="button">보내기</button>
+          </div>
         </section>
       </main>
     </section>
