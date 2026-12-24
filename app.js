@@ -1,8 +1,6 @@
 /* AI 단톡방
  * - 방은 하나다. @로 부른 에이전트만 targets에 넣어 깨운다(크레딧 절약).
- * - @가 없으면 서버로 보내지 않는다. 기존 /api/muse-chat/send는 targets가
- *   비거나 없으면 기본 대상이 깨질 수 있어, 확인만 하는 공지 저장은
- *   중계 서버에 notice 모드가 생긴 뒤에 연결한다. (README의 서버 TODO 참고)
+ * - @가 없으면 공지(mode:"notice")로 보낸다. 피드에만 남고 아무도 깨우지 않는다.
  * - @제미나이는 API로 연결하지 않는다. 유료 제미나이 앱에 붙여넣을
  *   이미지 프롬프트 카드를 이 기기에서만 만들어 준다.
  * - 세션 토큰은 sessionStorage에만 둔다. 401이면 즉시 로그아웃 화면으로.
@@ -403,7 +401,7 @@
   }
 
   var DEFAULT_HINT =
-    "@로 부른 사람만 답해요. @모두는 뮤즈·프롬·피클 전원이 한 번씩 답합니다. " +
+    "@로 부른 사람만 답해요. @ 없이 말하면 공지로만 남아 아무도 깨우지 않아요. @모두는 뮤즈·프롬·피클 전원이 한 번씩 답합니다. " +
     "@제미나이는 서버로 보내지 않고, 유료 제미나이 앱에 붙여넣을 이미지 프롬프트를 만들어 드려요.";
 
   // ---------------------------------------------------------------- 전송
@@ -422,18 +420,6 @@
       return;
     }
 
-    // @ 없음: 아무도 깨우지 않는다는 약속을 지키려면 지금 API로는 보낼 수 없다.
-    // targets를 비워 보내면 서버 기본값이 누군가를 깨울 수 있어 시도하지 않는다.
-    if (!parsed.targets.length && !parsed.gemini) {
-      showHint(
-        "호출이 없어서 아직 보내지 않았어요. 지금 서버로는 @ 없는 말을 저장만 할 수 없어서, 보내면 누군가 깨서 크레딧이 나가요. " +
-          "답이 필요하면 @뮤즈처럼 불러 주세요. (공지 저장 기능은 서버 작업이 필요해요)",
-        true
-      );
-      input.focus();
-      return;
-    }
-
     if (parsed.gemini) {
       var request = geminiRequest(message);
       if (!request) {
@@ -448,7 +434,7 @@
       saveLocalCards();
     }
 
-    if (!parsed.targets.length) {
+    if (!parsed.targets.length && parsed.gemini) {
       // @제미나이만: 서버 전송 없이 프롬프트 카드만
       input.value = "";
       showHint("이미지 프롬프트를 만들었어요. 복사해서 유료 제미나이 앱에 붙여넣어 주세요.", false);
@@ -461,7 +447,9 @@
     $("send-btn").textContent = "보내는 중…";
     api("/api/muse-chat/send", {
       method: "POST",
-      body: { message: message, targets: parsed.targets, meeting_turns: 1 }
+      body: parsed.targets.length
+        ? { message: message, targets: parsed.targets, meeting_turns: 1 }
+        : { message: message, targets: [], mode: "notice" }
     })
       .then(function (data) {
         input.value = "";
@@ -544,8 +532,17 @@
             state.seenReplyAt = item.replied_at;
           }
         });
+        var readText = "";
+        if (data.reads) {
+          var seen = AGENT_ORDER.filter(function (key) {
+            return data.reads[key] && data.reads[key].checked_at;
+          }).map(function (key) {
+            return AGENT_LABEL[key] + " " + timeLabel(data.reads[key].checked_at) + " 확인";
+          });
+          if (seen.length) readText = " · " + seen.join(" · ");
+        }
         $("room-status").textContent =
-          "동기화 " + timeLabel(data.server_time || new Date().toISOString());
+          "동기화 " + timeLabel(data.server_time || new Date().toISOString()) + readText;
       })
       .catch(function () {
         /* 401은 api()에서 이미 처리 */
@@ -687,7 +684,10 @@
           var text = parsed.turn ? parsed.body || parsed.topic : item.message;
           var topicLine = parsed.turn ? parsed.topic : "";
           if (topicLine && text.indexOf(topicLine) === 0) topicLine = "";
-          var turnLabel = isMeeting
+          var turnLabel =
+            item.status === "notice"
+              ? "공지 · 아무도 깨우지 않음"
+              : isMeeting
             ? "자동 회의 " + item.turn_index + "/" + item.max_turns
             : grouped
               ? "함께 보냄 · " + batchSize[item.batch_id] + "명"
