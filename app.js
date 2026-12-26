@@ -14,13 +14,18 @@
   var LOCAL_CARDS_KEY = "ai_office_gemini_cards";
   var POLL_MS = 25000;
 
-  var AGENT_ORDER = ["pickle", "muse", "prom"];
-  var AGENT_LABEL = { pickle: "피클", muse: "뮤즈", prom: "프롬", gemini: "제미나이" };
-  var AGENT_AVATAR = { pickle: "🥒", muse: "🎼", prom: "📸", gemini: "✨" };
+  // @모두는 크레딧 절약을 위해 뮤즈·프롬·피클만 부른다. 챗지피티는 @챗지피티로 따로 부를 때만 답한다.
+  var EVERYONE_ORDER = ["pickle", "muse", "prom"];
+  var AGENT_ORDER = ["pickle", "prom", "chatgpt", "muse"];
+  var AGENT_LABEL = { pickle: "피클", muse: "뮤즈", prom: "프롬", chatgpt: "챗지피티", gemini: "제미나이" };
+  var AGENT_AVATAR = { pickle: "🥒", muse: "🎼", prom: "📸", chatgpt: "💬", gemini: "✨" };
 
   // @ 뒤에 올 수 있는 이름들. 긴 이름을 먼저 검사한다.
   var MENTION_ALIASES = [
     ["메타뮤즈", "muse"],
+    ["챗지피티", "chatgpt"],
+    ["챗GPT", "chatgpt"],
+    ["chatgpt", "chatgpt"],
     ["제미나이", "gemini"],
     ["피클AI", "pickle"],
     ["뮤즈", "muse"],
@@ -33,6 +38,7 @@
     { text: "@뮤즈", key: "muse", note: "메인 비서" },
     { text: "@프롬", key: "prom", note: "인스타" },
     { text: "@피클", key: "pickle", note: "운영" },
+    { text: "@챗지피티", key: "chatgpt", note: "전략·감사" },
     { text: "@제미나이", key: "gemini", note: "이미지 프롬프트 만들기(앱에서 직접)" },
     { text: "@모두", key: "all", note: "뮤즈·프롬·피클 전원 한 번씩" }
   ];
@@ -89,6 +95,7 @@
   function speakerOf(item) {
     if (item.source === "pickle") return "pickle";
     if (item.source === "prom") return "prom";
+    if (item.source === "chatgpt") return "chatgpt";
     return "muse";
   }
 
@@ -111,7 +118,7 @@
       else unknown.push("@" + token);
     }
     var targets = found.all
-      ? AGENT_ORDER.slice()
+      ? EVERYONE_ORDER.slice()
       : AGENT_ORDER.filter(function (key) {
           return found[key];
         });
@@ -122,7 +129,7 @@
     return message
       .replace(/@제미나이/g, "")
       .replace(/@모두/g, "")
-      .replace(/@(메타뮤즈|뮤즈|프롬|피클AI|피클)/g, "")
+      .replace(/@(메타뮤즈|챗지피티|챗GPT|chatgpt|뮤즈|프롬|피클AI|피클)/g, "")
       .trim();
   }
 
@@ -401,7 +408,7 @@
   }
 
   var DEFAULT_HINT =
-    "@로 부른 사람만 답해요. @ 없이 말하면 공지로만 남아 아무도 깨우지 않아요. @모두는 뮤즈·프롬·피클 전원이 한 번씩 답합니다. " +
+    "@로 부른 사람만 답해요. @ 없이 말하면 공지로만 남아 아무도 깨우지 않아요. @모두는 뮤즈·프롬·피클 전원이 한 번씩 답하고, 챗지피티는 @챗지피티로 부를 때만 답합니다. " +
     "@제미나이는 서버로 보내지 않고, 유료 제미나이 앱에 붙여넣을 이미지 프롬프트를 만들어 드려요.";
 
   // ---------------------------------------------------------------- 전송
@@ -414,7 +421,7 @@
 
     if (parsed.unknown.length && !parsed.targets.length && !parsed.gemini) {
       showHint(
-        parsed.unknown.join(", ") + " 는 없는 이름이에요. @뮤즈 @프롬 @피클 @제미나이 @모두 중에서 불러 주세요.",
+        parsed.unknown.join(", ") + " 는 없는 이름이에요. @뮤즈 @프롬 @피클 @챗지피티 @제미나이 @모두 중에서 불러 주세요.",
         true
       );
       return;

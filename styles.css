@@ -247,6 +247,10 @@ main {
   background: #e0e7ff;
 }
 
+.avatar.chatgpt {
+  background: #d1fae5;
+}
+
 .bubble-wrap {
   max-width: calc(100% - 96px);
   display: flex;
